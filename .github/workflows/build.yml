@@ -18,7 +18,10 @@ jobs:
           ZIP=$(ls *.zip | head -n 1)
           echo "Using $ZIP"
           mkdir -p build && unzip -q "$ZIP" -d build
-          echo "PROJ=$(find build -maxdepth 2 -name capacitor.config.json -printf '%h\n' | head -n 1)" >> "$GITHUB_ENV"
+          FOUND=$(find build -maxdepth 5 -name capacitor.config.json -printf '%h\n' | head -n 1)
+          if [ -z "$FOUND" ]; then echo "frontend folder not found inside the zip"; find build -maxdepth 3; exit 1; fi
+          echo "Project frontend: $FOUND"
+          echo "PROJ=$FOUND" >> "$GITHUB_ENV"
 
       - uses: actions/setup-node@v4
         with:
